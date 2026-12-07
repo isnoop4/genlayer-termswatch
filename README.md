@@ -1,0 +1,138 @@
+# TermsWatch
+
+Consensus over whether a real public terms page changed — on GenLayer studionet.
+
+Anyone registers a real terms-of-service / privacy page URL. Anyone may ask
+for a re-check. Validators fetch the page themselves and agree on its
+content hash, so a change is a fact on-chain, not a claim in a changelog.
+
+- Contract: **TBD** (deployed by the coordinator; see `deployment.json` after deploy)
+- Network: GenLayer studionet, chain 61999
+- App: `docs/index.html` (set `CONTRACT` in the page after deploy)
+- Deployer: `0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399`
+
+## How it works
+
+One contract holds many watches. Each watch is a real public URL plus a
+label, with a version history (the last 32 versions).
+
+```
+register_watch(url, label)   anyone; one watch per URL
+check_watch(watch_id)        anyone; fetches the URL, reaches consensus,
+                             stores a new version, returns the verdict
+```
+
+No LLM is involved. What GenLayer contributes is the consensus, and the
+hard fact validators agree on is the page's **SHA-256 hash**:
+
+- **Leader** fetches the URL, hashes the response body, and proposes
+  `{hash, length, verdict, summary}`.
+- **Validator** fetches the same URL itself and accepts only if the
+  leader's hash **and** length equal its own fetch, and the verdict follows
+  the rule below for the previously stored hash.
+- **Contract** re-checks the rule deterministically against the stored
+  previous hash, then stores the new version. The same hash history always
+  gives the same stored verdicts.
+
+### The verdict rule
+
+Given the previously stored hash (or none, when the page has never been
+checked) and the new hash:
+
+| Situation | Verdict | Summary |
+| --- | --- | --- |
+| No previous hash | `FIRST_CHECK` | must be empty |
+| New hash == previous hash | `UNCHANGED` | must be empty |
+| New hash != previous hash | `MATERIAL_CHANGE` or `NO_MATERIAL_CHANGE` | `MATERIAL_CHANGE` needs a non-empty summary (≤280 chars); `NO_MATERIAL_CHANGE` needs a summary of ≤280 chars |
+
+Which of the two change verdicts applies is the **leader's call**: this
+build's leader reports `MATERIAL_CHANGE` on any hash difference, with a
+factual summary (old and new hash prefixes and byte lengths). A validator
+accepts either change verdict when the hash differs, because it cannot
+re-derive "materiality" from a hash.
+
+A failed fetch is itself agreed on: the leader proposes a fetch failure and
+a validator agrees only if its own fetch of the same URL also fails.
+`check_watch()` then reverts and no version is written; the previous
+version, hash and verdict stay exactly as they were.
+
+### Views
+
+- `get_watch(id)` — one watch as JSON
+- `list_watches()` — all watches as a JSON array
+- `get_history(id, limit)` — up to `limit` most recent versions (max 32), newest first
+- `get_version(id, check_no)` — one version as JSON
+- `get_watch_count()`, `watch_id_of(url)`, `get_owner()`
+
+## Seed watches
+
+Deployed with three real public terms pages (each verified `200` to a plain
+`curl` on 2026-12-08):
+
+| Label | URL | curl |
+| --- | --- | --- |
+| GitHub Terms of Service | https://docs.github.com/en/site-policy/github-terms/github-terms-of-service | 200, 367,615 bytes |
+| Google Terms of Service | https://policies.google.com/terms | 200, 593,383 bytes |
+| GenLayer Terms of Use | https://genlayer.foundation/terms-of-use | 200, 105,456 bytes |
+
+## Deploy
+
+```sh
+PRIVATE_KEY=0x<testnet key> EXPECT_DEPLOYER=0x<fD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399> node deploy/deploy.mjs
+```
+
+The key is read from the environment only and never printed or written.
+`CONTRACT=0x... node deploy/deploy.mjs` resumes a deploy and only registers
+the watches still missing; `SKIP_WATCHES=1` deploys without seeding.
+Writes `deployment.json` (addresses and tx hashes only). Uses genlayer-js
+2.2.0 with fee estimation on every write.
+
+## Live check
+
+```sh
+CONTRACT=0x<deployed instance> node deploy/live-check.mjs
+```
+
+Uses throwaway accounts funded by the Studio faucet — no key needed.
+Registers a watch on the GenLayer homepage, checks it twice (expect
+`FIRST_CHECK`, then `UNCHANGED` with the same hash), registers a second
+watch (Google Privacy Policy) and checks it once, and checks that an `http`
+URL and a nonexistent watch id are refused on-chain. Every transaction must
+finalize with `MAJORITY_AGREE`. Writes `live-check-results.json` with a
+per-check pass/fail. Resumable via `live-check.state.local.json`
+(git-ignored; holds a throwaway key while a run is open).
+
+Live check: **TBD** (not run yet — no chain work in this build step).
+
+## Tests and lint
+
+```sh
+npm test    # pytest: URL/label validation, verdict rule, history ring, validator rule
+npm run lint  # genvm-lint on contracts/termswatch.py
+```
+
+## What is NOT proven
+
+- **Materiality is the leader's call, checked only for hash-consistency.**
+  The contract proves the hash really did change (or really did not). It
+  does **not** prove that a `NO_MATERIAL_CHANGE` verdict is right: a leader
+  could report a real change as `NO_MATERIAL_CHANGE` and validators would
+  accept it, because a hash cannot say which words changed. This build's
+  leader never does that — it reports `MATERIAL_CHANGE` on any difference —
+  but the rule allows the other verdict, and a reader should treat a
+  `NO_MATERIAL_CHANGE` as "the leader's judgement", not as a proven fact.
+- **No live gateway.** Nothing in this repo fetches a page outside the
+  contract's own nondeterministic calls. The seed URLs were verified
+  fetchable by plain `curl` from this machine; whether GenVM validators
+  fetch them the same way is unproven until the live check runs.
+- **The `MATERIAL_CHANGE` path has no live proof.** It needs a watched
+  page's content to change between two checks, and no public page can be
+  made to do that on demand. It is covered by the unit tests, where the
+  mocked page changes between checks.
+- **A page that changes on every load** (timestamps, rotating content,
+  per-request tokens) will report `MATERIAL_CHANGE` on every check. The
+  contract cannot tell a real terms change from page volatility.
+- **A page that blocks automated fetches** cannot be watched meaningfully:
+  its checks will fail and write no version.
+- The contract proves nothing about GenVM behaviour beyond what
+  `genvm-lint` checks; the live check is the first real proof.

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TermsWatch: consensus over whether a real public terms page changed, on GenLayer. Validators fetch the page themselves and agree on its content hash.">
+<meta name="theme-color" content="#1c2b45">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1' y='1' width='26' height='26' rx='6' fill='%231c2b45'/%3E%3Cpath d='M8 14.5l4 4 8-9' fill='none' stroke='%23f5efdc' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>TermsWatch — did the terms change? (GenLayer)</title>
+<style>
+  :root {
+    --paper: #f5efdc; --paper-2: #efe7cf; --card: #fffdf5; --ink: #1f2430; --muted: #585c68;
+    --navy: #1c2b45; --navy-2: #2a3f66; --line: #d6ccab; --green: #2e7d32; --red: #b3261e;
+    --amber: #7a5f00; --gold: #c9a227;
+    --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans); background: var(--paper); color: var(--ink); line-height: 1.55; font-size: 1rem; }
+  a { color: var(--navy); text-underline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+  h1, h2, h3 { font-family: var(--serif); color: var(--navy); line-height: 1.2; margin: 0; }
+  p { margin: 0; }
+  code, .mono { font-family: var(--mono); font-size: .86em; }
+  .wrap { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 var(--s4); }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--navy); color: #fff; padding: var(--s2) var(--s4); z-index: 10; }
+  .skip:focus { left: var(--s2); top: var(--s2); }
+  .top { border-bottom: 1px solid var(--line); background: var(--paper); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 3.5rem; }
+  .brand { display: flex; align-items: center; gap: var(--s2); font-family: var(--serif); font-weight: 700; font-size: 1.2rem; color: var(--navy); text-decoration: none; }
+  .brand small { font-family: var(--sans); font-weight: 600; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .1rem .5rem; }
+  .wallet { min-height: 2.5rem; padding: .35rem .8rem; font-size: .85rem; max-width: 16rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wallet.on { background: var(--card); color: var(--navy); }
+  .wallet.on::before { content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--green); margin-right: .4rem; }
+  .hero { padding: var(--s6) 0 var(--s4); }
+  .hero h1 { font-size: 2rem; }
+  .lede { margin-top: var(--s4); font-size: 1.05rem; color: #3a3e4a; max-width: 38rem; }
+  .chip { margin-top: var(--s5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s3) var(--s4); max-width: 38rem; }
+  .chip-label { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); flex-basis: 100%; }
+  .chip-addr { font-family: var(--mono); font-size: .8rem; overflow-wrap: anywhere; flex: 1 1 14rem; min-width: 0; }
+  .status { margin-top: var(--s4); font-size: .88rem; color: var(--muted); max-width: 38rem; }
+  .status.live { color: var(--green); }
+  .status.fail { color: var(--red); }
+  .banner { margin-top: var(--s4); background: #fff8e1; border: 1.5px solid var(--gold); border-radius: var(--radius); padding: var(--s3) var(--s4); font-size: .9rem; max-width: 38rem; }
+  .banner[hidden] { display: none; }
+  section { padding: var(--s5) 0 var(--s6); }
+  section.alt { background: var(--paper-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .sec-head { margin-bottom: var(--s4); max-width: 44rem; }
+  .sec-head h2 { font-size: 1.55rem; }
+  .sec-head p { margin-top: var(--s2); color: #3a3e4a; }
+  .btn, button { font: inherit; font-weight: 600; font-size: .92rem; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 2.75rem; padding: .55rem 1rem; border-radius: 8px; border: 1.5px solid var(--navy); background: var(--navy); color: #fff; cursor: pointer; text-decoration: none; }
+  .btn:hover, button:hover { background: var(--navy-2); border-color: var(--navy-2); }
+  .btn.ghost, button.ghost { background: transparent; color: var(--navy); }
+  .btn.ghost:hover, button.ghost:hover { background: var(--navy); color: #fff; }
+  button:disabled { background: #e6dfc8; border-color: var(--line); color: #6d6a5e; cursor: not-allowed; }
+  button.small { min-height: 2.4rem; padding: .3rem .7rem; font-size: .84rem; }
+  .cards { display: grid; gap: var(--s4); }
+  .card { background: var(--card); border: 1.5px solid var(--navy); border-radius: var(--radius); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); min-width: 0; box-shadow: 4px 4px 0 rgba(28, 43, 69, .08); }
+  .card h3 { font-size: 1.15rem; overflow-wrap: anywhere; }
+  .card > p { font-size: .93rem; overflow-wrap: anywhere; }
+  .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s1) var(--s3); margin: 0; font-size: .86rem; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+  .pill { display: inline-block; flex: none; font-size: .68rem; font-weight: 700; letter-spacing: .08em; border-radius: 999px; padding: .12rem .6rem; border: 1px solid; white-space: nowrap; }
+  .pill.ok { color: var(--green); background: #edf6ee; }
+  .pill.warn { color: var(--amber); background: #fbf3d6; }
+  .pill.bad { color: var(--red); background: #fbeceb; }
+  .pill.mute { color: var(--muted); background: #efece2; }
+  .acts { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .acts button { flex: 1 1 8.5rem; }
+  .field { display: grid; gap: var(--s1); min-width: 0; }
+  .field label { font-size: .8rem; font-weight: 700; color: var(--navy); }
+  .field small { font-size: .78rem; color: var(--muted); }
+  input { font: inherit; font-size: 1rem; width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .65rem; border: 1.5px solid var(--navy); border-radius: 8px; background: #fff; color: var(--ink); }
+  .form-card { display: grid; gap: var(--s4); }
+  .form-error { color: var(--red); font-size: .88rem; font-weight: 600; }
+  .form-error:empty { display: none; }
+  .history { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+  .history li { background: var(--paper-2); border-radius: 8px; padding: var(--s2) var(--s3); font-size: .86rem; display: grid; gap: var(--s1); overflow-wrap: anywhere; }
+  .state { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: var(--s4); color: var(--muted); font-size: .92rem; background: rgba(255, 253, 245, .5); }
+  .state.error { border-color: var(--red); color: #7d1a14; background: #fbeceb; }
+  .plain-list { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--s2); font-size: .93rem; color: #3a3e4a; }
+  .how { display: grid; gap: var(--s3); list-style: none; margin: 0; padding: 0; counter-reset: how; }
+  .how li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s4); }
+  .how h3 { font-size: 1.05rem; margin-bottom: var(--s1); }
+  .how h3::before { counter-increment: how; content: counter(how) ". "; color: var(--muted); }
+  .how p { font-size: .93rem; color: #3a3e4a; }
+  footer { background: var(--navy); color: #e9e2cb; padding: var(--s6) 0; font-size: .88rem; }
+  footer a { color: #fff; }
+  .foot-grid { display: grid; gap: var(--s5); }
+  .foot-brand { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; color: #fff; }
+  @media (min-width: 720px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .how { grid-template-columns: repeat(2, 1fr); }
+    .foot-grid { grid-template-columns: 1.4fr 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="1" y="1" width="26" height="26" rx="6" fill="#1c2b45"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#f5efdc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>TermsWatch</span><small>studionet</small></a>
+    <button type="button" class="wallet" id="wallet-btn" aria-live="polite">Connect wallet</button>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">Terms-of-service watcher · GenLayer studionet</p>
+    <h1>Did the terms change? Ask the validators, not the company.</h1>
+    <p class="lede">Register a real terms or privacy page. Validators fetch it themselves and agree on its content hash, so a change is a fact on-chain — not a claim in a changelog.</p>
+    <div class="chip">
+      <span class="chip-label">Contract · studionet (chain 61999)</span>
+      <span class="chip-addr" id="contract-address">Not deployed yet</span>
+    </div>
+    <p class="status" id="status" role="status">Loading…</p>
+    <p class="banner" id="deploy-note">This contract has not been deployed yet. The page will work once the contract address is set in <code>docs/index.html</code>.</p>
+  </div>
+</div>
+
+<section id="register">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Watch a page</h2>
+      <p>Register a real public terms or privacy page URL. Anyone can register; one watch per URL. No wallet is needed to browse the watches below.</p>
+    </div>
+    <form class="card form-card" id="register-form" novalidate>
+      <div class="field"><label for="f-url">Page URL</label><input id="f-url" type="url" inputmode="url" placeholder="https://example.com/terms" autocomplete="off" required><small>Must be an https URL of at most 300 characters.</small></div>
+      <div class="field"><label for="f-label">Label</label><input id="f-label" maxlength="80" placeholder="Example Terms of Service" autocomplete="off" required><small>Up to 80 characters, shown next to the watch.</small></div>
+      <p class="form-error" id="register-error" role="alert"></p>
+      <button type="submit" id="register-submit">Register watch</button>
+    </form>
+  </div>
+</section>
+
+<section class="alt" id="watches">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Watches</h2>
+      <p>Each watch keeps the last 32 versions: hash, length, time, verdict and summary. Ask for a re-check any time — the new version is stored only when validators agree on the hash.</p>
+    </div>
+    <div class="cards" id="watch-list"></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How it works</h2>
+      <p>Validators judge the page itself, not a description of it.</p>
+    </div>
+    <ol class="how">
+      <li><h3>Register</h3><p>Anyone registers a real public terms or privacy page URL with a label.</p></li>
+      <li><h3>Check</h3><p>Anyone asks for a re-check. The leader fetches the page and proposes its SHA-256 hash; every validator fetches the same page and accepts only if its own hash matches.</p></li>
+      <li><h3>Verdict</h3><p>Same hash as last time: UNCHANGED. Different hash: MATERIAL_CHANGE (or NO_MATERIAL_CHANGE) with a short summary. First check: FIRST_CHECK. The rule is enforced by the contract, not by the leader's word.</p></li>
+      <li><h3>History</h3><p>Every agreed version is stored with its hash, so anyone can redo the verdict from the history alone.</p></li>
+    </ol>
+    <h3 style="margin-top: var(--s5)">What to know before you rely on it</h3>
+    <ul class="plain-list">
+      <li>This runs on GenLayer studionet. GEN here is test currency with no market value.</li>
+      <li>The hard fact validators agree on is the content hash. Whether a change is <em>material</em> is the leader's call, checked only for consistency with the hash — the contract does not prove a NO_MATERIAL_CHANGE verdict is right.</li>
+      <li>A page that blocks automated fetches, or that changes on every load (timestamps, rotating ads), cannot be watched meaningfully: its hash will never settle.</li>
+      <li>If the page is down when a check runs, the check fails and no version is written; the previous version stays as it was.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-brand">TermsWatch</p>
+      <p>Consensus over whether a real public terms page changed. The hash is the fact; the verdict follows the rule.</p>
+    </div>
+    <div>
+      <h3>Network</h3>
+      <ul><li>GenLayer studionet</li><li>Chain 61999</li><li>Test currency only</li></ul>
+    </div>
+    <div>
+      <h3>Source</h3>
+      <ul>
+        <li><a href="https://github.com/isnoop4/genlayer-termswatch" target="_blank" rel="noopener noreferrer">GitHub repository</a></li>
+        <li><a href="https://github.com/isnoop4/genlayer-termswatch/blob/main/contracts/termswatch.py" target="_blank" rel="noopener noreferrer">Contract source</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<noscript><p class="wrap">This app needs JavaScript to read the contract.</p></noscript>
+<script type="module">
+// TermsWatch app (GitHub Pages).
+//
+//   No wallet     read-only: the watches and their history are read from
+//                 studionet with a throwaway in-memory account.
+//   With a wallet (injected EIP-1193 provider, window.ethereum) the page
+//                 can register a watch and ask for a re-check. Every write
+//                 is fee-estimated first.
+//   Everything the contract or another user wrote is untrusted: this file
+//   builds DOM with createElement + textContent only, attaches handlers
+//   with addEventListener, and creates links only for https URLs.
+//
+// Set CONTRACT to the deployed address after `node deploy/deploy.mjs`.
+// Until then the page shows the not-deployed note and disables writes.
+const CONTRACT = ""; // TODO: set after deploy, e.g. "0x..."
+const SDK = "https://esm.sh/genlayer-js@2.2.0";
+const RPC_URL = "https://studio.genlayer.com/api";
+const EXPLORER = "https://explorer-studio.genlayer.com";
+const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+
+const $ = (id) => document.getElementById(id);
+const statusEl = $("status");
+const listEl = $("watch-list");
+const deployNote = $("deploy-note");
+
+function h(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+function button(label, className, onClick) {
+  const b = h("button", className, label);
+  b.type = "button";
+  b.addEventListener("click", onClick);
+  return b;
+}
+function extLink(href, label) {
+  let safe = "";
+  try {
+    const u = new URL(href);
+    if (u.protocol === "https:") safe = u.toString();
+  } catch { /* not a URL */ }
+  if (!safe) return h("span", "", label);
+  const a = h("a", "", label);
+  a.setAttribute("href", safe);
+  a.setAttribute("target", "_blank");
+  a.setAttribute("rel", "noopener noreferrer");
+  return a;
+}
+function setStatus(text, kind) {
+  statusEl.textContent = text;
+  statusEl.className = "status" + (kind ? " " + kind : "");
+}
+function verdictPill(verdict) {
+  const map = {
+    UNCHANGED: "ok", FIRST_CHECK: "mute",
+    MATERIAL_CHANGE: "bad", NO_MATERIAL_CHANGE: "warn",
+  };
+  return h("span", "pill " + (map[verdict] || "mute"), verdict || "never checked");
+}
+function fmtTime(ts) {
+  const n = Number(ts);
+  if (!n) return "—";
+  try { return new Date(n * 1000).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC"); }
+  catch { return String(ts); }
+}
+function shortHash(hash) {
+  return typeof hash === "string" && hash.length === 64 ? hash.slice(0, 12) + "…" : (hash || "—");
+}
+
+let sdk = null;
+let reader = null;
+let wallet = null; // { address, client }
+let busy = false;
+
+async function loadSdk() {
+  if (!sdk) sdk = await import(SDK);
+  return sdk;
+}
+async function getReader() {
+  if (reader) return reader;
+  const s = await loadSdk();
+  reader = s.createClient({
+    chain: s.studionet, endpoint: RPC_URL,
+    account: s.createAccount(s.generatePrivateKey()),
+  });
+  return reader;
+}
+async function readView(fn, args) {
+  const client = await getReader();
+  return client.readContract({ address: CONTRACT, functionName: fn, args: args || [] });
+}
+async function readJson(fn, args) {
+  const raw = await readView(fn, args);
+  return raw ? JSON.parse(raw) : null;
+}
+
+async function connectWallet() {
+  if (!window.ethereum) { setStatus("No wallet found in this browser. Browsing the watches needs no wallet.", "fail"); return; }
+  const s = await loadSdk();
+  const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+  const address = accounts && accounts[0];
+  if (!ADDRESS_RE.test(address || "")) { setStatus("The wallet did not return an address.", "fail"); return; }
+  const chainId = await window.ethereum.request({ method: "eth_chainId" });
+  if (chainId !== "0xf3cf") { // 61999
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain", params: [{ chainId: "0xf3cf" }],
+      });
+    } catch (e) {
+      setStatus("Switch your wallet to GenLayer studionet (chain 61999) to send transactions.", "fail");
+      return;
+    }
+  }
+  wallet = { address, client: null };
+  const btn = $("wallet-btn");
+  btn.textContent = address.slice(0, 6) + "…" + address.slice(-4);
+  btn.classList.add("on");
+  setStatus("Wallet connected: " + address, "live");
+  await refresh();
+}
+
+async function sendWrite(fn, args) {
+  const s = await loadSdk();
+  const client = s.createClient({
+    chain: s.studionet, endpoint: RPC_URL,
+    account: s.createAccount(window.ethereum),
+  });
+  const request = { address: CONTRACT, functionName: fn, args, value: 0n };
+  let est;
+  try {
+    est = await client.estimateTransactionFeesForWrite(request);
+  } catch {
+    est = await client.estimateTransactionFees();
+  }
+  const fees = { distribution: est.distribution, feeValue: est.feeValue };
+  if (est.messageAllocations) fees.messageAllocations = est.messageAllocations;
+  return client.writeContract({ ...request, fees });
+}
+
+function renderWatches(watches) {
+  clear(listEl);
+  if (!watches || watches.length === 0) {
+    listEl.appendChild(h("p", "state", "No watches yet. Register the first one above."));
+    return;
+  }
+  for (const w of watches) {
+    const card = h("div", "card");
+    const head = h("div", "");
+    head.appendChild(h("h3", "", w.label || ("Watch #" + w.id)));
+    head.appendChild(verdictPill(w.latest_verdict));
+    card.appendChild(head);
+    card.appendChild(extLink(w.url, w.url));
+    const facts = h("dl", "facts");
+    const add = (k, v) => { facts.appendChild(h("dt", "", k)); facts.appendChild(h("dd", "", v)); };
+    add("Watch", "#" + w.id);
+    add("Latest hash", shortHash(w.latest_hash));
+    add("Checks", String(w.check_count ?? 0));
+    add("Registered", fmtTime(w.created_at));
+    card.appendChild(facts);
+    const acts = h("div", "acts");
+    acts.appendChild(button("Request re-check", "small", () => onCheck(w.id)));
+    acts.appendChild(button("Show history", "ghost small", () => onHistory(card, w.id)));
+    card.appendChild(acts);
+    listEl.appendChild(card);
+  }
+}
+
+async function onHistory(card, id) {
+  if (busy) return;
+  busy = true;
+  try {
+    const hist = await readJson("get_history", [id, 10]);
+    const old = card.querySelector(".history");
+    if (old) old.remove();
+    const ul = h("ul", "history");
+    if (!hist || hist.length === 0) {
+      ul.appendChild(h("li", "", "No versions yet."));
+    } else {
+      for (const v of hist) {
+        const li = h("li", "");
+        li.appendChild(h("div", "", "#" + v.check_no + " · " + v.verdict + " · " + fmtTime(v.fetched_at)));
+        li.appendChild(h("div", "mono", "hash " + v.hash + " · " + v.length + " bytes"));
+        if (v.summary) li.appendChild(h("div", "", v.summary));
+        ul.appendChild(li);
+      }
+    }
+    card.appendChild(ul);
+  } catch (e) {
+    setStatus("Could not read the history: " + (e && e.message ? e.message : e), "fail");
+  } finally {
+    busy = false;
+  }
+}
+
+async function onCheck(id) {
+  if (!wallet) { setStatus("Connect a wallet to request a re-check.", "fail"); return; }
+  if (busy) return;
+  busy = true;
+  setStatus("Sending the re-check for watch #" + id + "…");
+  try {
+    const hash = await sendWrite("check_watch", [id]);
+    setStatus("Re-check sent: " + hash + ". Waiting for the new version to appear…");
+    await refresh();
+    setStatus("Re-check sent. The new version appears once validators agree on the hash.", "live");
+  } catch (e) {
+    setStatus("The re-check failed: " + (e && e.message ? e.message : e), "fail");
+  } finally {
+    busy = false;
+  }
+}
+
+async function refresh() {
+  if (!CONTRACT) {
+    setStatus("Contract not deployed yet — the watches will appear here after deploy.");
+    listEl.appendChild(h("p", "state", "Nothing to show yet: deploy the contract first (see README)."));
+    return;
+  }
+  deployNote.hidden = true;
+  setStatus("Reading watches…");
+  try {
+    const watches = await readJson("list_watches", []);
+    renderWatches(watches);
+    setStatus(watches.length + " watch" + (watches.length === 1 ? "" : "es") + " on studionet.", "live");
+  } catch (e) {
+    setStatus("Could not read the contract: " + (e && e.message ? e.message : e), "fail");
+    listEl.appendChild(h("p", "state error", "Live read failed. Check the contract address and try again."));
+  }
+}
+
+$("wallet-btn").addEventListener("click", () => { connectWallet().catch((e) => setStatus("Wallet connection failed: " + (e && e.message ? e.message : e), "fail")); });
+$("register-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const err = $("register-error");
+  err.textContent = "";
+  const url = $("f-url").value.trim();
+  const label = $("f-label").value.trim();
+  if (!url.startsWith("https://") || url.length > 300 || /\s/.test(url)) {
+    err.textContent = "Enter an https URL of at most 300 characters with no spaces.";
+    return;
+  }
+  if (label.length < 1 || label.length > 80) {
+    err.textContent = "Enter a label of 1–80 characters.";
+    return;
+  }
+  if (!wallet) { err.textContent = "Connect a wallet first — registering a watch is an on-chain write."; return; }
+  if (busy) return;
+  busy = true;
+  setStatus("Registering the watch…");
+  try {
+    const hash = await sendWrite("register_watch", [url, label]);
+    setStatus("Watch registered: " + hash, "live");
+    $("f-url").value = "";
+    $("f-label").value = "";
+    await refresh();
+  } catch (e) {
+    err.textContent = "Registration failed: " + (e && e.message ? e.message : e);
+    setStatus("Registration failed.", "fail");
+  } finally {
+    busy = false;
+  }
+});
+
+if (CONTRACT) {
+  $("contract-address").textContent = CONTRACT;
+  const a = h("a", "chip-addr", CONTRACT);
+  a.setAttribute("href", EXPLORER + "/address/" + CONTRACT);
+  a.setAttribute("target", "_blank");
+  a.setAttribute("rel", "noopener noreferrer");
+  $("contract-address").replaceWith(a);
+}
+refresh();
+</script>
+</body>
+</html>
