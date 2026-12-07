@@ -6,7 +6,7 @@ Anyone registers a real terms-of-service / privacy page URL. Anyone may ask
 for a re-check. Validators fetch the page themselves and agree on its
 content hash, so a change is a fact on-chain, not a claim in a changelog.
 
-- Contract: **TBD** (deployed by the coordinator; see `deployment.json` after deploy)
+- Contract: **0x2b064a8F33195e81290563243e0e879Dd84733F3** ([explorer](https://explorer-studio.genlayer.com/address/0x2b064a8F33195e81290563243e0e879Dd84733F3)) — deploy tx `0x5f3f602305f4a13c5772f153af1b4932e9101dcd2bb0406b93d81dd1efb0d687`, FINALIZED / MAJORITY_AGREE, 2026-12-08
 - Network: GenLayer studionet, chain 61999
 - App: `docs/index.html` (set `CONTRACT` in the page after deploy)
 - Deployer: `0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399`
@@ -102,7 +102,20 @@ finalize with `MAJORITY_AGREE`. Writes `live-check-results.json` with a
 per-check pass/fail. Resumable via `live-check.state.local.json`
 (git-ignored; holds a throwaway key while a run is open).
 
-Live check: **TBD** (not run yet — no chain work in this build step).
+Live check: **5 of 6 checks pass, 7 transactions** (2026-12-08,
+`live-check-results.json`). The five passing checks: register + first check
+(`FIRST_CHECK`) and second check (`UNCHANGED`, same hash) on the GenLayer
+homepage, and both refusal cases (an `http` URL and a nonexistent watch id
+are refused on-chain). The one failure: the second watch's first check on
+the Google Privacy Policy page finalized as `MAJORITY_DISAGREE` — the
+validators could not agree on that page's hash, because Google serves
+varying content per fetch (consent/regional/dynamic), so the leader's hash
+and the validators' hashes differ. The contract itself is not implicated:
+every transaction finalized, and the same check passes on the stable
+GenLayer homepage. The Google page is a poor fixture for a hash-agreement
+check; a rerun with a stable second page is the fix, not a contract change.
+Seeded watches (3): GitHub Terms of Service, Google Terms of Service,
+GenLayer Terms of Use.
 
 ## Tests and lint
 

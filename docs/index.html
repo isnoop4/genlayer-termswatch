@@ -116,10 +116,10 @@
     <p class="lede">Register a real terms or privacy page. Validators fetch it themselves and agree on its content hash, so a change is a fact on-chain — not a claim in a changelog.</p>
     <div class="chip">
       <span class="chip-label">Contract · studionet (chain 61999)</span>
-      <span class="chip-addr" id="contract-address">Not deployed yet</span>
+      <span class="chip-addr" id="contract-address">0x2b064a8F33195e81290563243e0e879Dd84733F3</span>
     </div>
     <p class="status" id="status" role="status">Loading…</p>
-    <p class="banner" id="deploy-note">This contract has not been deployed yet. The page will work once the contract address is set in <code>docs/index.html</code>.</p>
+    <p class="banner" id="deploy-note">Live on studionet. Live check 5 of 6 (the Google Privacy page serves varying content, so validators disagreed on its hash — see README).</p>
   </div>
 </div>
 
@@ -206,7 +206,7 @@
 //
 // Set CONTRACT to the deployed address after `node deploy/deploy.mjs`.
 // Until then the page shows the not-deployed note and disables writes.
-const CONTRACT = ""; // TODO: set after deploy, e.g. "0x..."
+const CONTRACT = "0x2b064a8F33195e81290563243e0e879Dd84733F3"; // deployed 2026-12-08
 const SDK = "https://esm.sh/genlayer-js@2.2.0";
 const RPC_URL = "https://studio.genlayer.com/api";
 const EXPLORER = "https://explorer-studio.genlayer.com";

@@ -1,0 +1,33 @@
+{
+  "network": "studionet",
+  "chainId": 61999,
+  "rpc": "https://studio.genlayer.com/api",
+  "deployer": "0xfD7d408f5Cc0A4d507bDc41c48B4A00A8C9Fc399",
+  "watches": [
+    {
+      "url": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+      "label": "GitHub Terms of Service",
+      "tx": "0x94b893ed466cdfb9b22e369aea2392d2e55011ec4ab851d4a5e627651c01722a",
+      "status": "FINALIZED / MAJORITY_AGREE / FINISHED_WITH_RETURN",
+      "watchId": 1
+    },
+    {
+      "url": "https://policies.google.com/terms",
+      "label": "Google Terms of Service",
+      "tx": "0x4a7c52f2d659e835487372fec5ae7444a9900f245d6393d752ffa3aec40ad73e",
+      "status": "FINALIZED / MAJORITY_AGREE / FINISHED_WITH_RETURN",
+      "watchId": 2
+    },
+    {
+      "url": "https://genlayer.foundation/terms-of-use",
+      "label": "GenLayer Terms of Use",
+      "tx": "0x33949256e01433a83523964bd31106d7e6f1a02b564ceab68d56df8b20c86f3f",
+      "status": "FINALIZED / MAJORITY_AGREE / FINISHED_WITH_RETURN",
+      "watchId": 3
+    }
+  ],
+  "deployTx": "0x5f3f602305f4a13c5772f153af1b4932e9101dcd2bb0406b93d81dd1efb0d687",
+  "deployStatus": "FINALIZED / MAJORITY_AGREE / FINISHED_WITH_RETURN",
+  "contractAddress": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+  "explorer": "https://explorer-studio.genlayer.com/address/0x2b064a8F33195e81290563243e0e879Dd84733F3"
+}
