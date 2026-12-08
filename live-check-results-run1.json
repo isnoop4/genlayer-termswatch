@@ -1,0 +1,225 @@
+{
+  "network": "studionet",
+  "chainId": 61999,
+  "version": "termswatch-1",
+  "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+  "explorer": "https://explorer-studio.genlayer.com",
+  "startedAt": "2026-12-07T22:55:45.093Z",
+  "resumed": false,
+  "accounts": {
+    "checker": "0x1006fDC87D0f357F5C8aE7779eB8960e1d41D8C0"
+  },
+  "transactions": {
+    "register_watch A": {
+      "tx": "0x6e7d7f317022554aed592e4808d89cbfeced5bfe0c356cb986fb1f2045a76196",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3"
+    },
+    "check_watch A #1": {
+      "tx": "0x25797d0b4eca586c3933e815f2342048642dcdc48554cfff6bd68374d249c724",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3"
+    },
+    "check_watch A #2": {
+      "tx": "0xa3ffbac68d0f2aad7aaaf3cc0c4f9b1257cc4aad933be62e3b063e0941262e48",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3"
+    },
+    "register_watch B": {
+      "tx": "0xbfb008955125d2fd8c82f0465d737fdb11a9e9c2e410102337dea677e3909a12",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3"
+    },
+    "check_watch B #1": {
+      "tx": "0x93133c1771b5c7529680b8348403de99f12d479ed8b6434cf3ef6587e10f0b6c",
+      "status": "UNDETERMINED",
+      "consensus": "MAJORITY_DISAGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3"
+    },
+    "register_watch http URL — must be refused": {
+      "tx": "0xc2e72d3548b22cee6a065c8dbcc8e3c538186d74fa131b0b686e07058a111382",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_ERROR",
+      "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "feeSource": "default",
+      "simulationRefused": true,
+      "simulation": "Missing or invalid parameters. Double check you have provided the correct parameters. Details: execution failed Version: viem@2.58.8",
+      "expectRefusal": true,
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "refused": true
+    },
+    "check_watch #999999 — must be refused": {
+      "tx": "0x0043bddb63a294b8b5d38b71c21224774e2668702eb8224315d9d7b928becf72",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_ERROR",
+      "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "feeSource": "default",
+      "simulationRefused": true,
+      "simulation": "Missing or invalid parameters. Double check you have provided the correct parameters. Details: execution failed Version: viem@2.58.8",
+      "expectRefusal": true,
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "refused": true
+    }
+  },
+  "checks": [
+    {
+      "name": "register watch A (GenLayer homepage, a real public page)",
+      "expect": "watch exists with the registered URL and label, latest_hash empty",
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "watchId": 4,
+      "watch": {
+        "id": 4,
+        "url": "https://genlayer.foundation/",
+        "label": "GenLayer homepage (live check)",
+        "created_by": "0x1006fdc87d0f357f5c8ae7779eb8960e1d41d8c0",
+        "created_at": 1796684165,
+        "latest_hash": "",
+        "latest_verdict": "",
+        "check_count": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "check_watch A #1: first check of a never-checked page",
+      "expect": "verdict FIRST_CHECK; one version in history with a 64-hex hash",
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "watch": {
+        "id": 4,
+        "url": "https://genlayer.foundation/",
+        "label": "GenLayer homepage (live check)",
+        "created_by": "0x1006fdc87d0f357f5c8ae7779eb8960e1d41d8c0",
+        "created_at": 1796684165,
+        "latest_hash": "0d8c5101d54a12b582272c3a1b8e732dde7a8449708515844ba13b4cdd053662",
+        "latest_verdict": "FIRST_CHECK",
+        "check_count": 1
+      },
+      "history": [
+        {
+          "watch_id": 4,
+          "check_no": 1,
+          "hash": "0d8c5101d54a12b582272c3a1b8e732dde7a8449708515844ba13b4cdd053662",
+          "length": 87395,
+          "fetched_at": 1796684224,
+          "verdict": "FIRST_CHECK",
+          "summary": ""
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "check_watch A #2: same content again",
+      "expect": "verdict UNCHANGED; the hash is the same as check #1; two versions, newest first",
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "watch": {
+        "id": 4,
+        "url": "https://genlayer.foundation/",
+        "label": "GenLayer homepage (live check)",
+        "created_by": "0x1006fdc87d0f357f5c8ae7779eb8960e1d41d8c0",
+        "created_at": 1796684165,
+        "latest_hash": "0d8c5101d54a12b582272c3a1b8e732dde7a8449708515844ba13b4cdd053662",
+        "latest_verdict": "UNCHANGED",
+        "check_count": 2
+      },
+      "history": [
+        {
+          "watch_id": 4,
+          "check_no": 2,
+          "hash": "0d8c5101d54a12b582272c3a1b8e732dde7a8449708515844ba13b4cdd053662",
+          "length": 87395,
+          "fetched_at": 1796684284,
+          "verdict": "UNCHANGED",
+          "summary": ""
+        },
+        {
+          "watch_id": 4,
+          "check_no": 1,
+          "hash": "0d8c5101d54a12b582272c3a1b8e732dde7a8449708515844ba13b4cdd053662",
+          "length": 87395,
+          "fetched_at": 1796684224,
+          "verdict": "FIRST_CHECK",
+          "summary": ""
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "register watch B (Google Privacy Policy) and check it once",
+      "expect": "second watch exists; its first check is FIRST_CHECK with its own hash",
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "pass": false,
+      "error": "check_watch 0x93133c1771b5c7529680b8348403de99f12d479ed8b6434cf3ef6587e10f0b6c finalized without majority agreement: MAJORITY_DISAGREE"
+    },
+    {
+      "name": "registering an http URL is refused on-chain",
+      "expect": "register_watch with http:// is refused; no new watch appears",
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "refusal": {
+        "tx": "0xc2e72d3548b22cee6a065c8dbcc8e3c538186d74fa131b0b686e07058a111382",
+        "status": "FINALIZED",
+        "consensus": "MAJORITY_AGREE",
+        "execution": "FINISHED_WITH_ERROR",
+        "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+        "feeSource": "default",
+        "simulationRefused": true,
+        "simulation": "Missing or invalid parameters. Double check you have provided the correct parameters. Details: execution failed Version: viem@2.58.8",
+        "expectRefusal": true,
+        "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+        "refused": true
+      },
+      "watchCount": {
+        "before": 5,
+        "after": 5
+      },
+      "pass": true
+    },
+    {
+      "name": "checking a watch that does not exist is refused on-chain",
+      "expect": "check_watch on an unregistered id is refused",
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "refusal": {
+        "tx": "0x0043bddb63a294b8b5d38b71c21224774e2668702eb8224315d9d7b928becf72",
+        "status": "FINALIZED",
+        "consensus": "MAJORITY_AGREE",
+        "execution": "FINISHED_WITH_ERROR",
+        "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+        "feeSource": "default",
+        "simulationRefused": true,
+        "simulation": "Missing or invalid parameters. Double check you have provided the correct parameters. Details: execution failed Version: viem@2.58.8",
+        "expectRefusal": true,
+        "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+        "refused": true
+      },
+      "pass": true
+    }
+  ],
+  "passed": 5,
+  "failed": 1,
+  "finishedAt": "2026-12-07T23:02:11.318Z",
+  "rpcRequests": 94
+}

@@ -1,0 +1,131 @@
+{
+  "network": "studionet",
+  "chainId": 61999,
+  "version": "termswatch-1",
+  "run": "rerun-b",
+  "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+  "explorer": "https://explorer-studio.genlayer.com",
+  "startedAt": "2026-12-08T01:22:24.274Z",
+  "resumed": false,
+  "accounts": {
+    "checker": "0x3e35bb439C6Bd7eD18706D06eF13e9ED3daC4bdC"
+  },
+  "transactions": {
+    "register_watch B2": {
+      "tx": "0xe928f6c567254cca767dab5930b91e699079b46884a555a2cad4d8055365fc69",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3"
+    },
+    "check_watch B2 #1": {
+      "tx": "0xc487a6046aa52a923126cbae555fa84b39a3d915616496a2bb7aeb180341d935",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3"
+    },
+    "check_watch B2 #2": {
+      "tx": "0xa6a7028bcdb0c3b7e7d74fc351af10178f9c9cddf50240c8865df98bc6ba541d",
+      "status": "FINALIZED",
+      "consensus": "MAJORITY_AGREE",
+      "execution": "FINISHED_WITH_RETURN",
+      "to_address": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "feeSource": "simulated",
+      "simulationRefused": false,
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3"
+    }
+  },
+  "checks": [
+    {
+      "name": "register replacement watch B (GitHub Privacy Statement, verified stable)",
+      "expect": "watch exists with the registered URL and label, latest_hash empty",
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "watchId": 6,
+      "watch": {
+        "id": 6,
+        "url": "https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement",
+        "label": "GitHub Privacy Statement (re-check)",
+        "created_by": "0x3e35bb439c6bd7ed18706d06ef13e9ed3dac4bdc",
+        "created_at": 1796692964,
+        "latest_hash": "",
+        "latest_verdict": "",
+        "check_count": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "check_watch B2 #1: first check of the stable replacement page",
+      "expect": "verdict FIRST_CHECK; one version in history with a 64-hex hash",
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "watch": {
+        "id": 6,
+        "url": "https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement",
+        "label": "GitHub Privacy Statement (re-check)",
+        "created_by": "0x3e35bb439c6bd7ed18706d06ef13e9ed3dac4bdc",
+        "created_at": 1796692964,
+        "latest_hash": "beb95cb9044f97ae0895849842fb1126d845468eb53c2083c4b8672088e956f1",
+        "latest_verdict": "FIRST_CHECK",
+        "check_count": 1
+      },
+      "history": [
+        {
+          "watch_id": 6,
+          "check_no": 1,
+          "hash": "beb95cb9044f97ae0895849842fb1126d845468eb53c2083c4b8672088e956f1",
+          "length": 305763,
+          "fetched_at": 1796693023,
+          "verdict": "FIRST_CHECK",
+          "summary": ""
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "check_watch B2 #2: same content again",
+      "expect": "verdict UNCHANGED; the hash is the same as check #1; two versions, newest first",
+      "contract": "0x2b064a8F33195e81290563243e0e879Dd84733F3",
+      "watch": {
+        "id": 6,
+        "url": "https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement",
+        "label": "GitHub Privacy Statement (re-check)",
+        "created_by": "0x3e35bb439c6bd7ed18706d06ef13e9ed3dac4bdc",
+        "created_at": 1796692964,
+        "latest_hash": "beb95cb9044f97ae0895849842fb1126d845468eb53c2083c4b8672088e956f1",
+        "latest_verdict": "UNCHANGED",
+        "check_count": 2
+      },
+      "history": [
+        {
+          "watch_id": 6,
+          "check_no": 2,
+          "hash": "beb95cb9044f97ae0895849842fb1126d845468eb53c2083c4b8672088e956f1",
+          "length": 305763,
+          "fetched_at": 1796693082,
+          "verdict": "UNCHANGED",
+          "summary": ""
+        },
+        {
+          "watch_id": 6,
+          "check_no": 1,
+          "hash": "beb95cb9044f97ae0895849842fb1126d845468eb53c2083c4b8672088e956f1",
+          "length": 305763,
+          "fetched_at": 1796693023,
+          "verdict": "FIRST_CHECK",
+          "summary": ""
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "passed": 3,
+  "failed": 0,
+  "finishedAt": "2026-12-08T01:25:22.906Z",
+  "rpcRequests": 43
+}

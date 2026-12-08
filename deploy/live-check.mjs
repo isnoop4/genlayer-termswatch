@@ -47,11 +47,15 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STOP_ERRORS = new Set(["RateLimitError", "PendingError", "UnknownOutcomeError", "ConfigError"]);
 
-// Live-check-only URLs: real public pages, verified 200 to a plain curl on
-// 2026-12-08 (GenLayer homepage 87,395 bytes; Google Privacy 658,532 bytes).
+// Live-check-only URLs: real public pages, verified 200 to a plain curl.
 // Neither is one of the deploy seeds, so registration never collides.
+// WATCH_B was the Google Privacy Policy page; it was replaced on 2026-12-08
+// after run 1 (see deploy/live-check-rerun-b.mjs): Google serves varying
+// content per fetch, so validators disagreed on its hash (MAJORITY_DISAGREE).
+// The replacement is the GitHub Privacy Statement, verified byte-identical
+// across two curl fetches 4 minutes apart (200, 305,763 bytes).
 export const WATCH_A = { url: "https://genlayer.foundation/", label: "GenLayer homepage (live check)" };
-export const WATCH_B = { url: "https://policies.google.com/privacy", label: "Google Privacy Policy (live check)" };
+export const WATCH_B = { url: "https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement", label: "GitHub Privacy Statement (live check)" };
 export const FUNDING_GEN = 3;
 
 export async function runLiveCheck({ chain, journal, log = console.log, onProgress = () => {} }) {
@@ -139,7 +143,7 @@ export async function runLiveCheck({ chain, journal, log = console.log, onProgre
           && hist[0].check_no === 2 && hist[1].check_no === 1 && hist[0].hash === hist[1].hash };
     });
 
-  await check("register watch B (Google Privacy Policy) and check it once",
+  await check("register watch B (GitHub Privacy Statement) and check it once",
     "second watch exists; its first check is FIRST_CHECK with its own hash", async () => {
       await tx("register_watch B", "register_watch", [WATCH_B.url, WATCH_B.label]);
       idB = Number(await seen("idB", async () => String(await chain.read("watch_id_of", [WATCH_B.url]))));

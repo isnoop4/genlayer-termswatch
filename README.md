@@ -117,6 +117,20 @@ check; a rerun with a stable second page is the fix, not a contract change.
 Seeded watches (3): GitHub Terms of Service, Google Terms of Service,
 GenLayer Terms of Use.
 
+Re-check (2026-12-08, `live-check-results-rerun-b.json`, same contract,
+no redeploy): **3 of 3 checks pass, 3 transactions**. The Google page was
+replaced with the GitHub Privacy Statement
+(`https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement`),
+verified byte-identical across two `curl` fetches 4 minutes apart
+(200, 305,763 bytes, sha256
+`beb95cb9044f97ae0895849842fb1126d845468eb53c2083c4b8672088e956f1`).
+Register + `FIRST_CHECK` + `UNCHANGED` (same hash, the same hash the
+validators agreed on as the `curl` hash) all pass on the replacement page.
+Across the two runs every check type now passes: the 6 original checks
+minus the Google fixture, plus the 3 re-check steps on the stable page.
+Run 1's results are kept as `live-check-results-run1.json`; the rerun
+script is `deploy/live-check-rerun-b.mjs`.
+
 ## Tests and lint
 
 ```sh
